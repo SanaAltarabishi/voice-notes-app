@@ -727,3 +727,62 @@ take = limit  // ← ثابت دائماً
 ![HomePage Lifecycle Diagram](assets/homepage_lifecycle.png)
 
 ---
+### Local Authentication :
+```dart
+// MainActivity.kt
+import io.flutter.embedding.android.FlutterActivity  // ← النشاط الكلاسيكي
+
+class MainActivity: FlutterActivity() {
+    // ...
+}
+```
+
+```dart
+// MainActivity.kt
+import io.flutter.embedding.android.FlutterFragmentActivity  // ← النشاط الحديث
+
+class MainActivity: FlutterFragmentActivity() {  // ← ورثنا من الكلاس الجديد
+    // ...
+}
+```
+
+#### ليه الـ local_auth يطلب FlutterFragmentActivity بدلاً من FlutterActivity؟
+شو الفرق بين Activity و FragmentActivity؟
+في عالم الأندرويد، الـ Activity هي "شاشة" أو "نافذة" في التطبيق. لكن مع تطور النظام، ظهرت الحاجة لشيء أكثر مرونة.
+
+|النوع|الوصف|الميزة الرئيسية|
+|-----|----|----|
+|Activity|النافذة الكلاسيكية|بسيطة، لكن محدودة المرونة في إدارة الأجزاء الداخلية|
+|FragmentActivity|Activity تدعم الـ Fragments|تسمح بتركيب "قطع" (Fragments) ديناميكية داخل الشاشة، وتدعم مكتبات حديثة مثل Jetpack|
+
+----
+> الـ Fragment = "جزء من شاشة" يمكن إضافة/إزالة/استبدال ديناميكياً دون إعادة بناء الشاشة كاملة.
+----
+ليه local_auth يحتاج FragmentActivity بالتحديد؟
+مكتبة local_auth مسؤولة عن إظهار نافذة البصمة/وجه/البين (Biometric Prompt) للتحقق من هوية المستخدم.
+
+🤔 المشكلة التقنية:
+نافذة الـ Biometric Prompt في الأندرويد الحديث تُعرض كـ DialogFragment (نوع خاص من الـ Fragments).
+
+الخلاصة: بدون FragmentActivity، مكتبة local_auth ما تقدر تعرض نافذة البصمة لأن النظام ما بيسمح لها تستخدم الـ DialogFragment المطلوب
+
+---
+>⚠️ نحن لاننشئ نظام تحقق خاص بنا
+النظام (Android / iOS) هو الذي يقوم بالتحقق
+
+---
+#### الفكرة الأساسية :
+
+التطبيق > يطلب التحقق
+
+النظام > يتحقق من المستخدم
+
+التطبيق > يستلم النتيجة (نجاح / فشل)
+
+---
+#### الحالات المدعومة:
+|الحالة|النتيجة|
+|---------|-----|
+|الجهاز فيه بصمة|يستخدم البصمة|
+|لا يوجد بصمة|يستخدم PIN أو كلمة مرور الجهاز|
+|الجهاز لا يدعم|لا يمكن التحقق|

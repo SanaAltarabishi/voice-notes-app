@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:voice_note/core/utils/constant/app_colors.dart';
 import 'package:voice_note/home/manager/voice_notes_cubit/voice_notes_cubit.dart';
 import 'package:voice_note/home/model/voice_note_model.dart';
+import 'package:voice_note/home/widgets/audio_player_view.dart';
+import '../../core/utils/app_bottom_sheet.dart';
 import '../../core/utils/constant/app_text_styes.dart';
 import 'play_pause_button.dart';
 
@@ -14,7 +16,15 @@ class VoiceNoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {},
+      onTap: () {
+        showAppBottomSheet(
+          context,
+          showCloseButton: true,
+          builder: (p0) {
+            return  AudioPlayerView(path: voiceNoteInfo.path);
+          },
+        );
+      },
       onLongPressStart: (details) {
         final offset = details.globalPosition;
         showMenu(
